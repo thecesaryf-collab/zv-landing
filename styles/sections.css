@@ -171,8 +171,9 @@
   transform: translateY(calc(var(--text-y, 82) * 1vh));
   opacity: var(--paint-op, 1);
   /* blur is a fixed radius toggled by a CLASS (not a per-frame value), so it
-     rasterises once and just transitions — no per-frame re-raster. */
-  transition: filter 0.35s var(--ease-out);
+     rasterises once and just transitions — no per-frame re-raster. The LONG
+     duration makes focus→blur gradual/organic rather than a quick snap. */
+  transition: filter 1s var(--ease-io);
   will-change: transform, opacity;
 }
 /* while the pain chips stream over the title, soft-blur it so the chips read */

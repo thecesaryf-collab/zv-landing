@@ -2,7 +2,12 @@
    form handler that validates and gives clear, in-voice feedback. */
 import { onFrame, lerp, prefersReducedMotion } from '../lib/util.js';
 
-const WA_PHONE = '34618313932';   // +34 618 31 39 32 — form requests land here
+// Form submissions are POSTed here. The endpoint currently sends NO CORS headers,
+// so we POST as a CORS-"simple" request (application/x-www-form-urlencoded via
+// URLSearchParams) in no-cors mode: the browser skips the preflight and delivers
+// the body regardless of CORS config. The response is opaque (can't be read), so
+// we confirm optimistically; a rejection only happens on a real network failure.
+const WEBHOOK_URL = 'https://api.zvconsulting.es/webhook/CuestionarioWeb';
 
 export function initContact() {
   const section = document.querySelector('[data-contact]');
@@ -24,9 +29,10 @@ export function initContact() {
     });
   }
 
-  /* ---- form ---- */
+  /* ---- form → webhook ---- */
   if (form) {
-    form.addEventListener('submit', (e) => {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const data = new FormData(form);
       const name = (data.get('name') || '').toString().trim();
@@ -43,22 +49,33 @@ export function initContact() {
             : 'Cuéntanos algo sobre tu proyecto y te respondemos.';
         return;
       }
-      // No backend wired: hand the request off to WhatsApp so it reaches us.
-      // On a phone the whatsapp:// scheme opens the app directly; on desktop
-      // wa.me opens WhatsApp Web / the desktop app.
+
       note.style.color = 'var(--gold-lit)';
-      note.textContent = `Gracias, ${name.split(' ')[0]}. Abrimos WhatsApp para enviar tu consulta…`;
-      const text = encodeURIComponent(`Hola, soy ${name} (${email}).\n\n${message}`);
-      const isMobile = window.matchMedia('(max-width: 760px)').matches
-        || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      setTimeout(() => {
-        if (isMobile) {
-          window.location.href = `whatsapp://send?phone=${WA_PHONE}&text=${text}`;
-        } else {
-          window.open(`https://wa.me/${WA_PHONE}?text=${text}`, '_blank', 'noopener');
-        }
-      }, 600);
-      form.reset();
+      note.textContent = 'Enviando tu consulta…';
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new URLSearchParams({
+            name,
+            email,
+            message,
+            source: 'web-contacto',
+            pageUrl: location.href,
+            submittedAt: new Date().toISOString(),
+          }),
+        });
+        note.style.color = 'var(--gold-lit)';
+        note.textContent = `Gracias, ${name.split(' ')[0]}. Hemos recibido tu consulta y te responderemos muy pronto.`;
+        form.reset();
+      } catch (err) {
+        note.style.color = 'var(--gold)';
+        note.textContent = 'No hemos podido enviar el formulario. Inténtalo de nuevo en unos minutos o escríbenos por WhatsApp.';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 }

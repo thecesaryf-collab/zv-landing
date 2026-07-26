@@ -165,10 +165,10 @@ export function initAct() {
       paintEl.style.transform = `translateY(${textY.toFixed(2)}vh)`;
       paintEl.style.opacity = paintOp.toFixed(3);
       paintEl.style.setProperty('--wipe', wipe.toFixed(3));
-      // soft-blur the title only once the pain chips actually reach it and start
-      // crossing OVER it (~p 0.35), not from the moment the first chip appears.
-      // Class toggle (not a per-frame radius) → rasterises once.
-      paintEl.classList.toggle('is-behind-pills', p > 0.35 && p < 0.52);
+      // soft-blur the title once the pain chips are crossing OVER it (~p 0.35).
+      // Class toggle (not a per-frame radius) → rasterises once; the SLOW CSS
+      // transition (see .act__paintext) makes focus→blur gradual and organic.
+      paintEl.classList.toggle('is-behind-pills', p > 0.35 && p < 0.55);
     }
 
     // ---- hero copy + scroll cue ----
@@ -202,10 +202,11 @@ export function initAct() {
     const cpr = mapClamp(p, cStart, cEnd);
     const yTitle = 114 - 103 * cpr;                    // title top (vh from top)
 
-    // slight blur on the ZV as the solution title crosses in front (~mid-handoff),
-    // pushing the logo back so the white copy reads over it. Ramps in cpr 0.3→0.6.
+    // slight blur on the ZV as the solution title crosses in front — kept LATE so
+    // the logo stays sharp through most of the rise and only softens near the
+    // handoff. Ramps in cpr 0.45→0.70.
     if (seqCanvas) {
-      const zvBlur = mapClamp(cpr, 0.30, 0.58) * 4.5;   // px
+      const zvBlur = mapClamp(cpr, 0.45, 0.70) * 4.5;   // px
       seqCanvas.style.filter = zvBlur > 0.06 ? `blur(${zvBlur.toFixed(2)}px)` : '';
     }
 
