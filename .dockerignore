@@ -10,3 +10,15 @@ REFERENCIA_SERV
 Dockerfile
 .dockerignore
 README.md
+ZZZ_short_v2
+ZV_3D_APLHA+MP4
+animacion_ZV
+Secuencia_alpha
+# fuentes y herramientas de compilación: en producción solo va lo compilado (js/)
+node_modules
+src
+dev
+build.mjs
+package.json
+package-lock.json
+js/dev.js

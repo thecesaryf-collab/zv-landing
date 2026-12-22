@@ -14,3 +14,6 @@ ZZZ_short_v2/
 ZV_3D_APLHA+MP4/
 animacion_ZV/
 Secuencia_alpha/
+
+# Dependencias de compilación (js/ sí se versiona: es lo que se sirve)
+node_modules/

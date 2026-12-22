@@ -1,0 +1,1 @@
+import{b as s,c as f}from"./chunks/chunk-FAVUK6F3.js";import{a as r}from"./chunks/chunk-CSFEA6ZY.js";self.onmessage=m=>{let{id:a,pose:n,over:d,cell:t}=m.data,o=f(s(n,d)),e=r(o.sdf,o.bounds,t);self.postMessage({id:a,...e,forearm:o.forearm},[e.position.buffer,e.normal.buffer,e.index.buffer])};
